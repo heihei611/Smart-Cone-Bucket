@@ -33,8 +33,16 @@ def get_event(db: Session, event_id: int, lock=False) -> Event:
     return event
 
 
+def work_zone(values: dict) -> None:
+    if values.get("geometry") is not None:
+        coords = values["geometry"]["coordinates"]
+        points = ", ".join(f"{x} {y}" for x, y in coords)
+        values["geometry"] = WKTElement(f"LINESTRING({points})", srid=4326)
+
+
 def create_event(db: Session, data: EventCreate, *, commit=True) -> Event:
     values = data.model_dump(exclude={"latitude", "longitude"})
+    work_zone(values)
     values['title'] = data.title or event_summary(data.event_type, data.road_name)
     event = Event(**values, location=WKTElement(f"POINT({data.longitude} {data.latitude})", srid=4326), event_status="pending")
     db.add(event)
@@ -53,6 +61,7 @@ def patch_event(db: Session, event_id: int, data: EventPatch) -> Event:
     if event.event_status in {"closed", "invalid"}:
         raise APIError(409, "EVENT_TERMINAL", "已结束事件不能修改")
     values = data.model_dump(exclude_unset=True)
+    work_zone(values)
     if "latitude" in values:
         event.location = WKTElement(f"POINT({values.pop('longitude')} {values.pop('latitude')})", srid=4326)
     for key, value in values.items():

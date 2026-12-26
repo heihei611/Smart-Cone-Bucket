@@ -4,6 +4,7 @@ export function mapGlyph(kind: string): SVGSVGElement {
   const svg = document.createElementNS(ns, 'svg')
   svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('fill','none'); svg.setAttribute('stroke','currentColor'); svg.setAttribute('stroke-width','1.8'); svg.setAttribute('aria-hidden','true'); svg.setAttribute('stroke-linecap','round'); svg.setAttribute('stroke-linejoin','round')
   const shapes: Record<string,string[]> = {
+    vehicle: ['M3 11l3-7h12l3 7v7H3z','M3 11h18M6 14h2m8 0h2M5 18v2m14-2v2'],
     triangle:['m12 3 10 18H2z','M12 9v5','M12 17h.01'],
     task_target:['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0','M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
     task_actual:['M5 5l14 14M19 5 5 19'],

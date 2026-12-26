@@ -107,7 +107,19 @@ class PositionReport(DeviceIdentity):
     _timestamp = field_validator("recorded_at")(aware_time)
 
 
+class WorkZone(Input):
+    type: Literal["LineString"]
+    coordinates: list[tuple[Longitude, Latitude]] = Field(min_length=2, max_length=128)
+
+    @model_validator(mode="after")
+    def check_segments(self):
+        if any(a == b for a, b in zip(self.coordinates, self.coordinates[1:])):
+            raise ValueError("Adjacent work zone points must differ")
+        return self
+
+
 class EventCreate(Input):
+    geometry: WorkZone | None = None
     lane: Annotated[int, Field(strict=True, ge=1, le=8)] | None = None
     event_code: Code = Field(default_factory=new_event_code)
     event_type: EventType
@@ -126,6 +138,7 @@ class EventCreate(Input):
 
 
 class EventPatch(Input):
+    geometry: WorkZone | None = None
     lane: Annotated[int, Field(strict=True, ge=1, le=8)] | None = None
     event_type: EventType | None = None
     title: Title | None = None

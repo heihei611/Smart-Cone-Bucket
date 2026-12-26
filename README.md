@@ -1,5 +1,7 @@
 # 智警领航 · 道路风险事件平台
 
+本版本基于 [KeChaoshi-code/Smart-Cone-Bucket](https://github.com/KeChaoshi-code/Smart-Cone-Bucket) 开发，新增[施工范围可视化与车辆模拟端](docs/WORK_ZONE_SIMULATOR.md)。登录后可直接选择「车辆模拟端 → 示例路线 → 开始行驶」。原服务器已到期，下文中的历史部署地址仅供配置参考，请使用自己的环境。
+
 智能移动式道路警示设施与云端事件管理系统，包含 Java 21 / Spring Boot 后端、Vue Web管理端和PostgreSQL/PostGIS数据库。支持用户与设备管理、App绑定、主车指令与回执、图像与视频、道路事件、三角牌任务、锥桶作业、告警、历史及链路调试。
 
 当前使用宿主机原生部署，不使用Docker。后端默认 Java，前端与数据库沿用现有 Conda 工具环境；原 Python 后端保留用于回退和兼容基准。本仓库不包含Android App工程或设备固件，两端按各自接口文档配置后接入云平台。Java 架构、迁移和运维见 [Java 后端说明](backend-java/README.md)。
@@ -7,7 +9,7 @@
 获取源码：
 
 ```bash
-git clone https://github.com/KeChaoshi-code/Smart-Cone-Bucket.git
+git clone https://github.com/heihei611/Smart-Cone-Bucket.git
 cd Smart-Cone-Bucket
 ```
 

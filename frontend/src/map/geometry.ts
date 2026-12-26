@@ -2,7 +2,7 @@ import type { ObservedGeometry } from '../types'
 import { project, validCoordinate, worldDelta } from './projection'
 import type { Coordinate } from './projection'
 
-export interface MapGeometry { id: string; label: string; kind: 'actual' | 'track' | 'history'; geometry: ObservedGeometry }
+export interface MapGeometry { id: string; label: string; kind: 'actual' | 'track' | 'history' | 'zone' | 'zone-muted' | 'drive'; geometry: ObservedGeometry }
 export function geometryRings(geometry: ObservedGeometry): readonly (readonly Coordinate[])[] {
   const rings = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates
   if (!rings.length || rings.some(ring => ring.length < (geometry.type === 'Polygon' ? 4 : 2) || ring.some(point => !validCoordinate(point)))) return []

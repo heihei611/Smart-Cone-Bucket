@@ -3,6 +3,7 @@ import { detailRoute } from './services/detail-route'
 import { session, accessToken } from './services/auth'
 import { navigationTarget } from './services/navigation'
 export const routes = {
+  '/vehicle-simulator': '车辆模拟端',
   '/port-debug': '联调中心',
   '/gateway-console': '联调中心',
   '/login': '登录', '/dashboard': '运行总览', '/map': '风险地图', '/devices': '设备中心', '/device-bindings': '设备中心', '/events': '道路事件', '/triangle-tasks': '三角牌任务', '/cone-operations': '协同锥桶作业', '/alarms': '告警中心', '/operation-logs': '日志', '/users': '用户管理',

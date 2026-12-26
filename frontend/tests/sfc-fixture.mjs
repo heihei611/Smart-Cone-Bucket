@@ -43,6 +43,10 @@ export async function setupFixture(path, props = {}, values = {}, dependencies =
     else if (name.endsWith('/api')) mock = `export async function api(...args){return globalThis.${key}.api(...args)}; export async function allPages(...args){return globalThis.${key}.api(...args)}`
     else if (name.endsWith('/data')) mock = `export const data=globalThis.${key}.data; export async function refresh(){}; export function applyRealtime(value){globalThis.${key}.realtime.push(value)}`
     else if (name.endsWith('/auth')) mock = `export const session=globalThis.${key}.session;`
+    else if (name.endsWith('/work-zone')) mock = `export * from ${JSON.stringify(new URL('../src/map/work-zone.ts', import.meta.url).href)};`
+    else if (name.endsWith('/projection')) mock = `export * from ${JSON.stringify(new URL('../src/map/projection.ts', import.meta.url).href)};`
+    else if (name.endsWith('/road-autofill')) mock = `export * from ${JSON.stringify(new URL('../src/services/road-autofill.ts', import.meta.url).href)};`
+    else if (name.endsWith('/navigation')) mock = `export * from ${JSON.stringify(new URL('../src/services/navigation.ts', import.meta.url).href)};`
     else if (name.endsWith('/port-debug')) mock = `export * from ${JSON.stringify(new URL('../src/services/port-debug.ts', import.meta.url).href)};`
     else if (name.endsWith('/gateway')) mock = `export * from ${JSON.stringify(new URL('../src/services/gateway.ts', import.meta.url).href)};`
     else if (name.endsWith('/evidence')) mock = `export * from ${JSON.stringify(new URL('../src/services/evidence.ts', import.meta.url).href)};`

@@ -31,7 +31,7 @@ public final class EventService {
                     "other",
                     "其他事件");
     private static final Set<String> OPTIONAL =
-            Set.of("description", "road_name", "road_direction", "lane", "confidence", "expire_at");
+            Set.of("description", "road_name", "road_direction", "lane", "confidence", "expire_at", "geometry");
     private final Database db;
     private final AuditLog audit;
     private final Clock clock;
@@ -120,6 +120,7 @@ public final class EventService {
                 "longitude",
                 "road_name",
                 "road_direction",
+                "geometry",
                 "lane",
                 "severity",
                 "confidence",
@@ -156,9 +157,9 @@ public final class EventService {
                     Map<String, Object> row =
                             db.one(
                                     "INSERT INTO"
-                                        + " events(event_code,event_type,event_status,title,description,location,road_name,road_direction,lane,severity,confidence,source,expire_at)"
+                                        + " events(event_code,event_type,event_status,title,description,location,road_name,road_direction,lane,severity,confidence,source,expire_at,geometry)"
                                         + " VALUES"
-                                        + " (?,?,'pending',?,?,ST_SetSRID(ST_MakePoint(?,?),4326),?,?,?,?,?,?,?)"
+                                        + " (?,?,'pending',?,?,ST_SetSRID(ST_MakePoint(?,?),4326),?,?,?,?,?,?,?,ST_SetSRID(ST_GeomFromGeoJSON(?::text),4326))"
                                         + " RETURNING id",
                                     code,
                                     type,
@@ -174,7 +175,8 @@ public final class EventService {
                                     source,
                                     body.get("expire_at") == null
                                             ? null
-                                            : Database.timestamp(instant(body.get("expire_at"))));
+                                            : Database.timestamp(instant(body.get("expire_at"))),
+                                    workZone(body.get("geometry")));
                     long id = number(row, "id", 0);
                     long historyId = history(id, "created", null, "pending", "管理端创建事件");
                     audit.record(
@@ -201,6 +203,7 @@ public final class EventService {
                 "longitude",
                 "road_name",
                 "road_direction",
+                "geometry",
                 "lane",
                 "severity",
                 "confidence",
@@ -243,6 +246,11 @@ public final class EventService {
                     List<Object> values = new ArrayList<>();
                     for (String key : changes.keySet()) {
                         if (Set.of("latitude", "longitude").contains(key)) continue;
+                        if (key.equals("geometry")) {
+                            assignments.add("geometry=ST_SetSRID(ST_GeomFromGeoJSON(?::text),4326)");
+                            values.add(workZone(changes.get(key)));
+                            continue;
+                        }
                         assignments.add(key + "=?");
                         values.add(
                                 key.equals("expire_at") && changes.get(key) != null
@@ -353,6 +361,29 @@ public final class EventService {
                         description),
                 "id",
                 0);
+    }
+
+    /** Optional WGS84 line in traffic order. Never derive the event point from a device. */
+    static String workZone(Object raw) {
+        if (raw == null) return null;
+        Map<String, Object> line = object(raw);
+        Validation.fields(line, "type", "coordinates");
+        if (!"LineString".equals(line.get("type"))
+                || !(line.get("coordinates") instanceof List<?> points)
+                || points.size() < 2 || points.size() > 128)
+            throw ApiException.invalid("施工范围需要 2 至 128 个有序坐标点");
+        double lastX = Double.NaN, lastY = Double.NaN;
+        for (Object item : points) {
+            if (!(item instanceof List<?> point) || point.size() != 2
+                    || !(point.get(0) instanceof Number x) || !(point.get(1) instanceof Number y)
+                    || !(Math.abs(x.doubleValue()) <= 180) || !(Math.abs(y.doubleValue()) <= 90))
+                throw ApiException.invalid("施工范围坐标应为有效的 WGS84 经纬度");
+            if (x.doubleValue() == lastX && y.doubleValue() == lastY)
+                throw ApiException.invalid("相邻施工点不能重合");
+            lastX = x.doubleValue();
+            lastY = y.doubleValue();
+        }
+        return write(line);
     }
 
     private static void validateOptional(Map<String, Object> body) {

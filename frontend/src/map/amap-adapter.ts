@@ -84,6 +84,12 @@ export class AMapAdapter implements MapAdapter {
     if (!rings.length) return
     const paths = rings.map(ring => ring.map(wgsToGcj))
     const options = { path: data.geometry.type === 'Polygon' ? paths : paths[0], strokeColor: data.kind === 'actual' ? '#168478' : data.kind === 'history' ? '#9a45b4' : '#436ab3', strokeWeight: 4, strokeStyle: data.kind === 'actual' ? 'solid' : 'dashed', strokeDasharray: data.kind === 'history' ? [3, 6] : [9, 6], fillColor: '#168478', fillOpacity: .12, bubble: true }
+    if (data.kind === 'zone' || data.kind === 'zone-muted') {
+      options.strokeColor = data.kind === 'zone' ? '#e9751d' : '#936e55'
+      options.strokeWeight = 7
+      options.strokeStyle = data.kind === 'zone' ? 'solid' : 'dashed'
+    }
+    if (data.kind === 'drive') options.strokeColor = '#682785'
     const overlay = data.geometry.type === 'Polygon' ? new this.sdk.Polygon(options) : new this.sdk.Polyline(options)
     overlay.setMap(this.map); this.shapes.set(data.id, overlay)
   }

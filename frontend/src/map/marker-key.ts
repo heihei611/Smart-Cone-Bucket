@@ -1,6 +1,6 @@
 import type { Marker } from './adapter'
 export function markerKey(marker: Marker): string {
-  return `${marker.kind === 'event' || marker.kind === 'alarm' ? marker.kind : marker.kind.startsWith('task_') || marker.kind === 'cone_parked' ? marker.kind : 'device'}-${marker.id}`
+  return `${['event', 'alarm', 'zone_end', 'vehicle'].includes(marker.kind) ? marker.kind : marker.kind.startsWith('task_') || marker.kind === 'cone_parked' ? marker.kind : 'device'}-${marker.id}`
 }
 
 // Display co-located objects separately without changing their WGS84 positions.

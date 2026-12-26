@@ -6,7 +6,7 @@ import { fitViewport, tileScale, zoomAt } from './viewport'
 import type { Coordinate } from './projection'
 import { geometryPath, geometryRings } from './geometry'
 import type { MapGeometry } from './geometry'
-export interface Marker { id: number; label: string; position: Coordinate; kind: DeviceType | 'event' | 'task_target' | 'task_actual' | 'cone_parked' | 'alarm'; status: string; eventType?: string; selected?: boolean; zoom?: number }
+export interface Marker { id: number; label: string; position: Coordinate; kind: DeviceType | 'event' | 'task_target' | 'task_actual' | 'cone_parked' | 'alarm' | 'vehicle' | 'zone_end'; status: string; eventType?: string; selected?: boolean; zoom?: number }
 import { markerKey, markerOffsets } from './marker-key'
 export { markerKey } from './marker-key'
 export interface MapAdapter {

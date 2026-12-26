@@ -372,3 +372,15 @@ body { min-width:320px; }
 .event-map-panel { scroll-margin-top:20px; }.map-summary { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:0; padding:12px 18px; font-size:13px; color:#86708f; background:#faf7fc; }.map-summary strong { color:#5f3974; font-weight:500; }.event-scene .scene-map-canvas .risk-map { height:clamp(460px,62dvh,800px); min-height:400px; }.event-scene .map-workspace { border:1px solid #e6d9ed; border-radius:14px; }.event-location-picker .location-selection { flex-wrap:wrap; }.event-editor select { width:100%; min-height:42px; padding:8px 10px; border:1px solid #dcdfe6; border-radius:8px; color:#51425d; background:#fff; }
 @media(max-width:960px) { .event-editor { grid-template-columns:1fr; }.event-editor-fields { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }.event-editor-intro,.event-editor-fields>.event-editor-pair,.event-editor-fields>.el-form-item:last-child { grid-column:1/-1; } }
 @media(max-width:600px) { .event-editor-fields { display:block; }.event-editor-dialog { padding:14px; max-height:98dvh; }.event-editor-footer { bottom:-14px; font-size:12px; }.event-editor-footer .el-button { min-width:118px; font-size:13px; }.event-scene .scene-map-canvas .risk-map { height:54dvh; min-height:340px; } }
+
+/* The planned road segment is distinct from measured device tracks. */
+.observed-geometry.zone, .observed-geometry.zone-muted { stroke:#e9751d;stroke-width:7;filter:drop-shadow(0 0 1px white) }
+.observed-geometry.zone-muted { stroke:#936e55;stroke-dasharray:9 6 }
+.observed-geometry.drive { stroke:var(--brand);stroke-width:4;stroke-dasharray:9 6 }
+.geometry-key.zone { border-color:#e9751d;border-width:5px }
+.geometry-key.drive { border-color:var(--brand);border-top-style:dashed }
+.map-marker.zone_end,.map-marker.vehicle { transform:translate(-50%,-50%);z-index:5 }
+.map-marker.zone_end .marker-shape { background:#ad4e0c;border-radius:50%;width:26px;height:26px;font-size:13px }
+.map-marker.zone_end .marker-caption,.map-marker.vehicle .marker-caption { display:none }
+.map-marker.vehicle { z-index:6;transition:left .1s linear,top .1s linear }
+.map-marker.vehicle .marker-shape { background:var(--brand);border-radius:50%;box-shadow:0 0 0 6px #68278530 }

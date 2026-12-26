@@ -3,9 +3,11 @@ import { computed } from 'vue'
 import { eventSymbols } from '../map/event-symbols'
 const props = defineProps<{ name: string; size?: number }>()
 const paths: Record<string,string[]> = {
+  vehicle: ['M3 11l3-7h12l3 7v7H3z','M3 11h18M6 14h2m8 0h2M5 18v2m14-2v2'],
   camera: ['M14 4l2 3h5v13H3V7h5l2-3z','M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
   expand: ['M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5'],
   collapse: ['M3 8h5V3M21 8h-5V3M16 21v-5h5M3 16h5v5'],
+  pause: ['M8 5v14M16 5v14'],
   play: ['m9 5 11 7-11 7z'],
   stop: ['M6 6h12v12H6z'],
   power: ['M12 2v10','M6 5a9 9 0 1 0 12 0'],

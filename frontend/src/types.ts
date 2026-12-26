@@ -11,6 +11,8 @@ export interface DeviceStatus {
   speed: number | null; heading: number | null; position_accuracy: number | null
 }
 export interface RoadEvent {
+  road_direction?: string | null
+  expire_at?: string | null
   source?: string
   lane?: number | null
   id: number; event_code: string; event_type: string; event_status: string

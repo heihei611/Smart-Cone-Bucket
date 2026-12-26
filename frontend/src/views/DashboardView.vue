@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { workZones } from '../map/work-zone'
 import EventMapLegend from '../components/EventMapLegend.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElButton, ElCheckbox } from 'element-plus'
@@ -70,10 +71,12 @@ const markers = computed<Marker[]>(() => [
   ...(showEvents.value ? scopedEvents.value.map(e => ({id:e.id,kind:'event' as const,label:e.title,eventType:e.event_type,position:e.location.coordinates,status:label(e.event_status)})) : []),
   ...(showAlarms.value ? pins.value : []),
 ].filter(marker => withinArea(marker.position, area.value)))
+const showZones = ref(true)
 const geometries = computed<MapGeometry[]>(() => data.operations.filter(o => !['completed','failed','aborted'].includes(o.operation_status) && o.actual_geometry && (!area.value || scopedEvents.value.some(e=>e.id===o.event_id))).map(o => ({id:`cone-${o.id}`,label:o.name,kind:'actual',geometry:o.actual_geometry!})))
 const selectedAlarm = computed(() => selected.value?.kind === 'alarm' ? data.alarms.find(a => a.id === selected.value?.id) : undefined)
 const selectedLocation = computed(() => selectedAlarm.value ? alarmLocation(selectedAlarm.value,data.statuses,data.events) : undefined)
 const selectedMarker = computed(() => markers.value.find(m => m.id === selected.value?.id && m.kind === selected.value?.kind))
+const layers = computed(() => showZones.value ? [...geometries.value, ...workZones(scopedEvents.value)] : geometries.value)
 const recentEvents = computed(() => [...scopedEvents.value].sort((a,b) => timestampOrder(b.created_at)-timestampOrder(a.created_at)).slice(0,3))
 const types = computed(() => ['triangle','master_cone','slave_cone'].map(kind => ({kind,name:label(kind),count:data.devices.filter(d => d.device_type===kind).length})))
 const ongoingTasks = computed(() => data.tasks.filter(t => !['completed','rejected','aborted','failed'].includes(t.task_status)).length)
@@ -91,12 +94,12 @@ function locate(id: number) {
       <section ref="mapPanel" class="board-map">
         <header class="board-map-header"><div><UiIcon name="map" :size="22" /><h2>道路风险实时地图</h2><span class="map-risk-count">{{ data.updatedAt ? pending.length : '—' }} 项待处理告警</span></div><div class="map-view-actions"><button v-if="!fullscreen" class="desktop-data-toggle" type="button" aria-controls="dashboard-data" @click="sidebarOpen=!sidebarOpen" :aria-expanded="sidebarOpen">{{ sidebarOpen ? '收起侧栏' : '显示侧栏' }}</button><button type="button" class="map-expand-button" @click="fullscreen=!fullscreen" :aria-pressed="fullscreen"><UiIcon name="target" :size="17" />{{ fullscreen ? '退出全屏' : '全屏查看' }}</button></div></header>
         <MapSearch :events="activeEvents" :area="area" @area="changeArea" @focus="inspect" @reset="changeArea()" />
-        <div class="board-map-filters"><span class="map-filter-label">地图图层</span><ElCheckbox v-model="showAlarms">告警点</ElCheckbox><ElCheckbox v-model="showEvents">道路事件</ElCheckbox><ElCheckbox v-model="showDevices">设备位置</ElCheckbox><span class="map-interaction-tip">{{ area ? `${area.name} · ${scopedEvents.length} 起未结束事件` : '滚轮 / 双击放大 · 点击事故点查看近景' }}</span></div>
-        <div class="board-map-stage"><RiskMap :markers="markers" :geometries="geometries" :focus="focus" :area="area" @select="inspect" />
-          <div v-if="!markers.length" class="map-empty-notice"><UiIcon name="location" :size="28" /><strong>{{ data.updatedAt ? '当前范围暂无现场位置' : '正在读取现场数据' }}</strong><span>{{ area ? '当前搜索范围暂无位置记录，可扩大附近范围或返回全部区域。' : '设备上报或标注道路事件后，位置会显示在地图上。' }}</span></div>
+        <div class="board-map-filters"><span class="map-filter-label">地图图层</span><ElCheckbox v-model="showAlarms">告警点</ElCheckbox><ElCheckbox v-model="showEvents">道路事件</ElCheckbox><ElCheckbox v-model="showZones">施工范围</ElCheckbox><ElCheckbox v-model="showDevices">设备位置</ElCheckbox><span class="map-interaction-tip">{{ area ? `${area.name} · ${scopedEvents.length} 起未结束事件` : '滚轮 / 双击放大 · 点击事故点查看近景' }}</span></div>
+        <div class="board-map-stage"><RiskMap :markers="markers" :geometries="layers" :focus="focus" :area="area" @select="inspect" />
+          <div v-if="!markers.length && !layers.length" class="map-empty-notice"><UiIcon name="location" :size="28" /><strong>{{ data.updatedAt ? '当前范围暂无现场位置' : '正在读取现场数据' }}</strong><span>{{ area ? '当前搜索范围暂无位置记录，可扩大附近范围或返回全部区域。' : '设备上报或标注道路事件后，位置会显示在地图上。' }}</span></div>
           <section v-if="selectedMarker" class="map-inspector"><button class="inspector-close" @click="selected=undefined" aria-label="关闭地图对象详情">×</button><p>{{ selectedAlarm ? '告警详情' : selectedMarker.kind==='event' ? '道路事件' : '现场设备' }}</p><h3>{{ selectedMarker.label }}</h3><template v-if="selectedAlarm"><span class="alarm-severity">{{ label(selectedAlarm.severity) }}风险 · {{ alarmLabels[selectedAlarm.status] }}</span><dl><dt>设备</dt><dd>{{ data.devices.find(d=>d.id===selectedAlarm?.device_id)?.name || selectedAlarm.device_id }}</dd><dt>位置来源</dt><dd>{{ selectedLocation?.source }}</dd><dt>位置时间</dt><dd>{{ formatTime(selectedLocation?.recordedAt) }}</dd><dt>告警时间</dt><dd>{{ formatTime(selectedAlarm.created_at) }}</dd></dl><small>关联位置用于定位，可能为最后上报点。</small><ElButton type="primary" @click="navigate(`/alarms?alarm_id=${selectedAlarm.id}`)">查看告警与处置</ElButton></template><template v-else><p>{{ selectedMarker.status }}</p><p class="inspector-coordinate">{{ selectedMarker.position.map(v=>v.toFixed(6)).join(', ') }}</p><ElButton @click="navigate(`${selectedMarker.kind==='event'?'/events':'/devices'}/${selectedMarker.id}`)">查看详细记录</ElButton></template></section>
         </div>
-        <footer class="board-map-legend"><span><i class="dot danger"></i>待处理告警</span><EventMapLegend /><span><i class="dot device-dot"></i>现场设备</span><span><i class="legend-region"></i>实际作业区域</span><small>同点标记以引线区分</small></footer>
+        <footer class="board-map-legend"><span><i class="dot danger"></i>待处理告警</span><EventMapLegend /><span><i class="geometry-key zone"></i>施工范围 · 虚线待处理</span><span><i class="dot device-dot"></i>现场设备</span><span><i class="legend-region"></i>实际作业区域</span><small>同点标记以引线区分</small></footer>
       </section>
       <aside id="dashboard-data" class="board-column board-right" tabindex="0" aria-label="风险和运行概况，可上下滚动">
         <WorkspaceNotices />

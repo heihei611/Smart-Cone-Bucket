@@ -10,7 +10,8 @@ export function markerContent(node: HTMLButtonElement, marker: Marker) {
     node.dataset.eventType=symbol.type
   } else {
     node.style.removeProperty('--event-color'); delete node.dataset.eventType
-    if (['triangle', 'task_target', 'task_actual', 'cone_parked'].includes(marker.kind)) shape.append(mapGlyph(marker.kind))
+    if (marker.kind === 'zone_end') shape.textContent = marker.id === 0 ? '起' : '终'
+    else if (['vehicle', 'triangle', 'task_target', 'task_actual', 'cone_parked'].includes(marker.kind)) shape.append(mapGlyph(marker.kind))
     else { const letter = document.createElement('span'); letter.textContent = marker.kind === 'master_cone' ? 'M' : marker.kind === 'slave_cone' ? 'S' : '!'; shape.append(letter) }
   }
   const caption = document.createElement('span'); caption.className = 'marker-caption'; caption.textContent = symbol ? `${symbol.label} · ${marker.label}` : marker.label
